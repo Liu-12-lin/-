@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141a16">
+  <meta name="description" content="余烬封锁线：支持键鼠和触屏的单人生存竞技浏览器游戏。">
+  <title>余烬封锁线 · EMBERLINE</title>
+  <link rel="icon" href="data:,">
+<style>
+@charset "UTF-8";
+:root{color-scheme:dark;--ink:#f5edda;--muted:#c4c3a9;--amber:#ffc573;--panel:#101612cc;--line:#f5edda34;font-family:Arial,'Microsoft YaHei',sans-serif;background:#151b17;color:var(--ink)}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:4px}[hidden]{display:none!important}
+#stage{position:relative;height:100%;height:100dvh;width:100%;isolation:isolate;overflow:hidden;background:#646956;--x:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--t:max(15px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom))}
+#view,.film,#hurt,#hud,.overlay,#touch{position:absolute;inset:0;width:100%;height:100%}#view{display:block;touch-action:none}.film{pointer-events:none;background:radial-gradient(ellipse at 50% 47%,transparent 37%,#080f0cb0 125%);box-shadow:inset 0 0 90px #090c0640}#hurt{pointer-events:none;opacity:0;box-shadow:inset 0 0 13vmin 6vmin #d83a21}
+.overlay{display:grid;align-content:center;padding:max(24px,env(safe-area-inset-top)) clamp(24px,8vw,150px) max(30px,env(safe-area-inset-bottom));background:linear-gradient(90deg,#101611f7 3%,#101611e6 28%,#10161188 60%,#28221826),linear-gradient(0deg,#0c130e9c,transparent 50%)}.intro{max-width:650px}.eyebrow,.wordmark,.corner,.status,.compass,.radar,.mag{font-family:ui-monospace,Consolas,monospace;letter-spacing:.13em}.eyebrow{display:flex;align-items:center;gap:.65rem;color:var(--amber);font-size:.8rem;font-weight:700}.eyebrow i{height:8px;width:8px;background:var(--amber);transform:rotate(45deg);margin-right:.35rem;box-shadow:0 0 16px #ffaa4a}.eyebrow span,.corner span{color:#a17d4c}.wordmark{margin:clamp(17px,4vh,54px) 0 .5rem;font-size:clamp(.7rem,1.4vw,1rem);font-weight:700;color:#dbd2b8}.intro h1{font-size:clamp(2.6rem,8vw,6rem);line-height:1.04;margin:0;letter-spacing:-.055em;text-shadow:0 3px 30px #0a0c08}.desc{margin:clamp(12px,3vh,30px) 0;max-width:28em;line-height:1.7;color:#e0d8c1}.launch{background:var(--amber);color:#1d1b13;min-width:164px;border:0;border-left:4px solid #fff3bd;padding:.82em 1.08em;font-weight:900;text-align:left;box-shadow:0 6px 40px #1b100b88;display:inline-flex;justify-content:space-between;gap:1.8em}.launch:hover{background:#ffda9c}.help{color:#d1ceb5;font-size:.78rem;line-height:1.8;margin:.9rem 0 0}kbd{background:#262d22;border:1px solid var(--line);padding:.1em .3em;white-space:nowrap}.mobile-help{display:none}.corner{position:absolute;right:var(--r);bottom:var(--b);font-size:.67rem;color:#e3d9bfbb}
+#hud{pointer-events:none;text-shadow:0 2px 3px #101510}.status,.radar,.vitals,.mag,.objective,.compass,.square,#reticle{position:absolute}.status,.objective,.vitals,.mag,.compass,.radar,.square{background:var(--panel);border:1px solid var(--line)}.status{top:var(--t);left:var(--x);padding:.55rem .65rem;display:grid;gap:.2rem;font-size:.82rem}.status b{color:var(--amber)}.status span,.radar span,.mag span,.vitals span{color:var(--muted);font-size:.72rem}.compass{top:var(--t);left:50%;transform:translateX(-50%);padding:.35rem .5rem;color:var(--amber);font-size:.75rem}.radar{top:var(--t);right:var(--r);width:clamp(80px,15vw,152px);padding:4px}.radar canvas{display:block;width:100%;height:auto}.radar p{display:flex;gap:.24em;align-items:baseline;margin:.18rem 0 0;font-size:.75rem}.radar p b:first-child{color:var(--amber)}#clock{margin-left:auto}.objective{top:calc(var(--t) + 35px);left:50%;transform:translateX(-50%);padding:.3rem .55rem;text-align:center;max-width:64%;white-space:nowrap;color:var(--ink);font-size:.74rem}.objective small{display:block;color:var(--amber);font-size:.7rem}.objective small:empty{display:none}.objective.danger{border-color:#fa8061;color:#ff9f87}.vitals{bottom:var(--b);left:var(--x);padding:.4rem .62rem;width:clamp(134px,25vw,230px)}.vitals b,.mag strong{color:var(--ink)}progress{display:block;width:100%;height:6px;appearance:none;border:0;margin-top:.32rem;background:#454839}progress::-webkit-progress-bar{background:#454839}progress::-webkit-progress-value{background:#e7c481}progress::-moz-progress-bar{background:#e7c481}.mag{bottom:var(--b);right:var(--r);padding:.25rem .6rem;white-space:nowrap;font-size:.83rem}.mag strong{font-size:1.35rem;margin-left:.3rem}.sep{opacity:.6}.square{pointer-events:auto;min-width:40px;min-height:38px;top:calc(var(--t) + 49px);left:var(--x);font-weight:700}#sound{left:calc(var(--x) + 45px)}.square:hover{border-color:var(--amber)}
+#reticle{width:26px;height:26px;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff6df;filter:drop-shadow(0 1px 2px #0a0d08)}#reticle.hit{color:#ffae57;transform:translate(-50%,-50%) rotate(45deg)}#reticle i,#reticle b{background:currentColor;position:absolute}#reticle i:nth-child(1),#reticle i:nth-child(2){width:2px;height:6px;left:12px}#reticle i:nth-child(1){top:0}#reticle i:nth-child(2){bottom:0}#reticle i:nth-child(3),#reticle i:nth-child(4){height:2px;width:6px;top:12px}#reticle i:nth-child(4){right:0}#reticle b{width:2px;height:2px;top:12px;left:12px}
+#touch{pointer-events:none;touch-action:none}#look{position:absolute;inset:0 0 0 33%;pointer-events:auto;touch-action:none}#hud{z-index:2}.overlay{z-index:3}#touch{z-index:1}#stick{position:absolute;bottom:calc(var(--b) + 52px);left:calc(var(--x) + 6px);width:clamp(84px,21vmin,124px);aspect-ratio:1;border-radius:50%;border:1px solid #f9e2b475;background:#151b1594;pointer-events:auto;touch-action:none;display:grid;place-items:center}#knob{width:43%;aspect-ratio:1;border-radius:50%;background:#ead19c98;border:1px solid #ffe5a9b0}#stick span{position:absolute;bottom:6px;font-size:.65rem;color:#f3e3c4;pointer-events:none}.touch-actions{position:absolute;bottom:calc(var(--b) + 50px);right:var(--r);display:flex;align-items:flex-end;gap:6px;pointer-events:none}.touch-actions button{pointer-events:auto;touch-action:none;border-radius:50%;border:1px solid #f9e2b475;background:#151b15ba;min-width:43px;min-height:43px;font-size:1.1rem;line-height:1;display:grid;place-content:center;gap:.12em}.touch-actions button small{font-size:.59rem;line-height:1}#fire{width:clamp(59px,16vmin,82px);aspect-ratio:1;color:#ffd68f;border-color:#ffd68f;font-size:1.65rem}#fire.active,.touch-actions button:active{background:#846331db}
+@media(pointer:coarse){.desktop-help{display:none}.mobile-help{display:block}}.touch-mode .desktop-help{display:none}.touch-mode .mobile-help{display:block}
+@media(max-width:510px),(max-height:470px){#stage{--x:max(9px,env(safe-area-inset-left));--r:max(9px,env(safe-area-inset-right));--t:max(8px,env(safe-area-inset-top));--b:max(9px,env(safe-area-inset-bottom))}.status{padding:.3rem .4rem;font-size:.67rem}.status span{font-size:.6rem}.square{top:calc(var(--t) + 37px);min-width:35px;min-height:34px}#sound{left:calc(var(--x) + 39px)}.objective{padding:.22rem .35rem;top:calc(var(--t) + 28px)}.corner{font-size:.5rem}.radar{max-width:100px}}
+@media(max-height:370px){.intro h1{font-size:2.7rem}.wordmark{margin-top:12px}.desc{margin:10px 0}.corner{display:none}}
+
+</style>
+</head>
+<body>
+  <main id="stage" aria-label="余烬封锁线游戏">
+    <canvas id="view" aria-label="第一人称场景"></canvas>
+    <div class="film" aria-hidden="true"></div><div id="hurt" aria-hidden="true"></div>
+    <section id="hud" hidden aria-label="游戏状态">
+      <div class="status"><b>⬡ EMBERLINE</b><span>离线 / 单人行动</span></div>
+      <div id="compass" class="compass">E · 090</div>
+      <div class="radar"><canvas id="map" width="160" height="160" aria-label="战区地图"></canvas><p><b id="remaining">08</b> <span>无人机</span><b id="clock">00:00</b></p></div>
+      <div class="objective"><span id="zone">安全区内</span><small id="message"></small></div>
+      <div id="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="vitals"><span>生命 <b id="hp">100</b> <span class="sep">/</span> 医疗 <b id="kits">1</b></span><progress id="health" max="100" value="100" aria-label="生命值"></progress></div>
+      <div class="mag"><span>脉冲发射器</span><strong id="ammo">10</strong><span class="sep">/</span><b id="reserve">20</b></div>
+      <button id="pause" class="square" aria-label="暂停" title="暂停">Ⅱ</button>
+      <button id="sound" class="square" aria-label="静音" aria-pressed="false" title="静音">♪</button>
+    </section>
+    <div id="touch" hidden aria-label="触屏操作">
+      <div id="look" aria-label="滑动视角"></div>
+      <div id="stick" aria-label="移动摇杆"><div id="knob"></div><span>移动</span></div>
+      <div class="touch-actions"><button id="heal" aria-label="使用医疗包">＋<small>医疗</small></button><button id="reload" aria-label="换弹">↻<small>换弹</small></button><button id="fire" aria-label="按住发射">◎<small>发射</small></button></div>
+    </div>
+    <section id="overlay" class="overlay" aria-labelledby="title">
+      <div class="intro">
+        <div class="eyebrow"><i></i> FIELD OPERATIONS <span>/</span> 01</div>
+        <p class="wordmark">E M B E R L I N E</p>
+        <h1 id="title">余烬封锁线</h1>
+        <p id="desc" class="desc">废弃补给区，电磁风暴正在收拢。保持在安全区内，搜集地面补给，清除巡逻无人机。</p>
+        <button id="start" class="launch">进入战区 <span aria-hidden="true">↗</span></button>
+        <p class="help desktop-help"><kbd>W A S D</kbd> 移动 <kbd>鼠标</kbd> 瞄准/发射 <kbd>R</kbd> 换弹 <kbd>F</kbd> 医疗 <kbd>Esc</kbd> 暂停<br>若鼠标无法锁定，可用 <kbd>← →</kbd> 转向，<kbd>空格</kbd> 发射。</p>
+        <p class="help mobile-help">左手摇杆移动 · 右侧滑动瞄准 · 按住发射</p>
+      </div>
+      <div class="corner">SECTOR 07 <span>·</span> SURVIVAL SIMULATION</div>
+    </section>
+    <noscript>此游戏需要启用 JavaScript。</noscript>
+  </main>
+<script>
+'use strict';
+(() => {
+const { MAP, createGame, step } = (() => {
+// All distances use map tiles, time uses seconds, and angles use radians.
+const SIZE = 27;
+const TAU = Math.PI * 2;
+const MAGAZINE = 10;
+const MAX_HP = 100;
+const STEP = 1 / 60;
+
+function buildMap() {
+  const cells = Array.from({ length: SIZE }, (_, y) =>
+    Array.from({ length: SIZE }, (_, x) =>
+      x === 0 || y === 0 || x === SIZE - 1 || y === SIZE - 1 ? '1' : '.'));
+  function block(x0, y0, x1, y1, material) {
+    for (let y = y0; y <= y1; y += 1) {
+      for (let x = x0; x <= x1; x += 1) cells[y][x] = material;
+    }
+  }
+
+  block(3, 8, 7, 11, '1');  // North wall of the starting lane.
+  block(3, 15, 7, 17, '2'); // South wall of the starting lane.
+  block(3, 3, 5, 5, '3');
+  block(9, 3, 12, 5, '3');
+  block(12, 5, 12, 7, '3');
+  block(17, 3, 20, 4, '2');
+  block(21, 5, 23, 8, '1');
+  block(16, 8, 17, 10, '3');
+  block(22, 12, 24, 14, '3');
+  block(18, 16, 20, 17, '2');
+  block(23, 19, 24, 22, '2');
+  block(14, 21, 17, 23, '3');
+  block(10, 17, 11, 19, '1');
+  block(4, 21, 7, 23, '1');
+  return cells.map((row) => row.join(''));
+}
+
+const MAP = Object.freeze(buildMap());
+
+function isWall(x, y) {
+  const col = Math.floor(x);
+  const row = Math.floor(y);
+  const tile = MAP[row]?.[col];
+  return tile !== '.' && tile !== ' ';
+}
+
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const number = (value) => Number.isFinite(value) ? value : 0;
+const angleDelta = (angle) => ((angle + Math.PI) % TAU + TAU) % TAU - Math.PI;
+
+function createGame(seed = 42) {
+  let rng = number(seed) >>> 0;
+  const random = () => {
+    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+    return rng / 2 ** 32;
+  };
+  const drones = [
+    [10.5, 13.65], [9.5, 8.5], [15.5, 5.5], [19.5, 10.5],
+    [22.5, 16.5], [19.5, 21.5], [12.5, 21.5], [5.5, 19.5],
+  ].map(([x, y], index) => ({
+    x: index ? x + (random() - 0.5) * 0.32 : x,
+    y: index ? y + (random() - 0.5) * 0.32 : y,
+    hp: 2,
+    phase: random() * TAU,
+    _bump: 0,
+  }));
+  const loot = [
+    [7.5, 13.5, 'ammo'], [9.5, 11.5, 'kit'], [13.5, 12.5, 'ammo'],
+    [19.5, 12.5, 'kit'], [20.5, 20.5, 'ammo'], [12.5, 19.5, 'kit'],
+    [7.5, 19.5, 'ammo'], [14.5, 8.5, 'ammo'],
+  ].map(([x, y, type]) => ({ x, y, type }));
+
+  return {
+    player: { x: 4.5, y: 13.5, angle: 0, hp: MAX_HP, ammo: MAGAZINE, reserve: 20, kits: 1 },
+    drones,
+    loot,
+    ring: { x: 13.5, y: 13.5, radius: 17.2 },
+    elapsed: 0,
+    kills: 0,
+    status: 'playing',
+    shotFlash: 0,
+    hurtFlash: 0,
+    hitFlash: 0,
+    reload: 0,
+    message: '回收全部巡游机，留在安全区内',
+    pitch: 0,
+    _cooldown: 0,
+    _healHeld: false,
+    _reloadHeld: false,
+    _outside: false,
+  };
+}
+
+function circleIsOpen(x, y, radius) {
+  for (let row = Math.floor(y - radius); row <= Math.floor(y + radius); row += 1) {
+    for (let col = Math.floor(x - radius); col <= Math.floor(x + radius); col += 1) {
+      if (!isWall(col, row)) continue;
+      const dx = x - clamp(x, col, col + 1);
+      const dy = y - clamp(y, row, row + 1);
+      if (dx * dx + dy * dy < radius * radius) return false;
+    }
+  }
+  return true;
+}
+
+function move(body, dx, dy, radius) {
+  const x = body.x;
+  const y = body.y;
+  if (circleIsOpen(x + dx, y, radius)) body.x += dx;
+  if (circleIsOpen(body.x, y + dy, radius)) body.y += dy;
+  return body.x !== x || body.y !== y;
+}
+
+// Grid traversal includes both adjacent cells at a corner to block corner leaks.
+function hasSight(x, y, endX, endY) {
+  let col = Math.floor(x);
+  let row = Math.floor(y);
+  const endCol = Math.floor(endX);
+  const endRow = Math.floor(endY);
+  const dx = endX - x;
+  const dy = endY - y;
+  const sx = Math.sign(dx);
+  const sy = Math.sign(dy);
+  const tx = dx ? 1 / Math.abs(dx) : Infinity;
+  const ty = dy ? 1 / Math.abs(dy) : Infinity;
+  let nx = dx ? ((sx > 0 ? col + 1 - x : x - col) * tx) : Infinity;
+  let ny = dy ? ((sy > 0 ? row + 1 - y : y - row) * ty) : Infinity;
+
+  if (isWall(col, row)) return false;
+  while (col !== endCol || row !== endRow) {
+    if (col === endCol || (row !== endRow && ny < nx - 1e-10)) {
+      row += sy;
+      ny += ty;
+    } else if (row === endRow || nx < ny - 1e-10) {
+      col += sx;
+      nx += tx;
+    } else {
+      if (isWall(col + sx, row) || isWall(col, row + sy)) return false;
+      col += sx;
+      row += sy;
+      nx += tx;
+      ny += ty;
+    }
+    if (isWall(col, row)) return false;
+  }
+  return true;
+}
+
+function beginReload(game) {
+  const { player } = game;
+  if (game.reload || player.ammo >= MAGAZINE || !player.reserve) return;
+  game.reload = 0.85;
+  game.message = '正在补充脉冲能量';
+}
+
+function firePulse(game) {
+  const { player } = game;
+  if (game.reload || game._cooldown > 0) return;
+  if (!player.ammo) {
+    beginReload(game);
+    if (!game.reload) game.message = '能量耗尽，寻找补给';
+    return;
+  }
+  player.ammo -= 1;
+  game._cooldown = 0.24;
+  game.shotFlash = 0.095;
+  let target;
+  let best = Infinity;
+  for (const drone of game.drones) {
+    const dx = drone.x - player.x;
+    const dy = drone.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > 16) continue;
+    const lateral = distance < 0.25 ? 0 : Math.abs(angleDelta(Math.atan2(dy, dx) - player.angle));
+    const targetPitch = Math.atan2(Math.sin(drone.phase) * 0.10, Math.max(0.6, distance));
+    const vertical = Math.abs(game.pitch - targetPitch);
+    const horizontalAllowance = 0.065 + Math.atan2(0.38, distance);
+    const verticalAllowance = 0.14 + Math.atan2(0.38, distance);
+    if (lateral > horizontalAllowance || vertical > verticalAllowance) continue;
+    const score = lateral / horizontalAllowance + vertical / verticalAllowance * 0.3 + distance * 0.035;
+    if (score >= best || !hasSight(player.x, player.y, drone.x, drone.y)) continue;
+    best = score;
+    target = drone;
+  }
+  if (!target) return;
+  target.hp -= 1;
+  game.hitFlash = 0.18;
+  if (target.hp > 0) {
+    game.message = '脉冲命中';
+  } else {
+    game.drones.splice(game.drones.indexOf(target), 1);
+    game.kills += 1;
+    game.message = `巡游机已回收 · ${game.kills} 台`;
+    if (!game.drones.length) {
+      game.status = 'won';
+      game.message = '任务完成：全部巡游机已回收';
+    }
+  }
+}
+
+function updateDrones(game, dt) {
+  const { player } = game;
+  for (const drone of game.drones) {
+    drone.phase = (drone.phase + dt * 2.45) % TAU;
+    const dx = player.x - drone.x;
+    const dy = player.y - drone.y;
+    const distance = Math.hypot(dx, dy);
+    const seesPlayer = distance < 11 && hasSight(drone.x, drone.y, player.x, player.y);
+    if (seesPlayer && distance < 1.15 && game.elapsed >= (drone._bump ?? 0)) {
+      player.hp -= 7;
+      drone._bump = game.elapsed + 1.45;
+      game.hurtFlash = 0.25;
+      game.message = '巡游机干扰！拉开距离';
+    }
+    const heading = seesPlayer ? Math.atan2(dy, dx) : drone.phase;
+    const speed = seesPlayer ? (distance > 0.83 ? 1.03 : 0) : 0.32;
+    if (!speed) continue;
+    if (!move(drone, Math.cos(heading) * speed * dt, Math.sin(heading) * speed * dt, 0.23)) {
+      const side = Math.sin(drone.phase) < 0 ? -1 : 1;
+      const heading2 = heading + side * Math.PI / 2;
+      move(drone, Math.cos(heading2) * speed * dt, Math.sin(heading2) * speed * dt, 0.23);
+    }
+  }
+}
+
+function tick(game, input, dt, localX, localY) {
+  const { player, ring } = game;
+  game.elapsed += dt;
+  game._cooldown = Math.max(0, game._cooldown - dt);
+  game.shotFlash = Math.max(0, game.shotFlash - dt);
+  game.hurtFlash = Math.max(0, game.hurtFlash - dt);
+  game.hitFlash = Math.max(0, game.hitFlash - dt);
+  if (game.reload > 0) {
+    game.reload = Math.max(0, game.reload - dt);
+    if (!game.reload) {
+      const loaded = Math.min(MAGAZINE - player.ammo, player.reserve);
+      player.ammo += loaded;
+      player.reserve -= loaded;
+      game.message = '脉冲能量已就绪';
+    }
+  }
+
+  const cos = Math.cos(player.angle);
+  const sin = Math.sin(player.angle);
+  move(player, (cos * localX - sin * localY) * dt, (sin * localX + cos * localY) * dt, 0.22);
+  // Compaction leaves the caller's loot array reference intact.
+  let kept = 0;
+  for (const item of game.loot) {
+    if (Math.hypot(player.x - item.x, player.y - item.y) < 0.69) {
+      if (item.type === 'kit') {
+        player.kits += 1;
+        game.message = '获得修复包';
+      } else {
+        player.reserve += 10;
+        game.message = '获得能量补给';
+      }
+    } else {
+      game.loot[kept++] = item;
+    }
+  }
+  game.loot.length = kept;
+
+  if (input.fire) firePulse(game);
+  if (game.status === 'won') return;
+  updateDrones(game, dt);
+
+  ring.radius = 17.2 - 13.8 * clamp((game.elapsed - 8) / 112, 0, 1);
+  const outside = Math.hypot(player.x - ring.x, player.y - ring.y) > ring.radius;
+  if (outside) {
+    if (!game._outside) game.message = '离开安全区，快向中心移动';
+    player.hp -= 2.35 * dt;
+    game.hurtFlash = Math.max(game.hurtFlash, 0.08);
+  } else if (game._outside) {
+    game.message = '已回到安全区';
+  }
+  game._outside = outside;
+  if (player.hp <= 0) {
+    player.hp = 0;
+    game.status = 'lost';
+    game.message = '能量耗尽 · 任务中断';
+  }
+}
+
+function step(game, input = {}, dt = STEP) {
+  if (game.status !== 'playing' || !(number(dt) > 0)) return game;
+  game.player.angle = angleDelta(game.player.angle + number(input.turn));
+  if (Number.isFinite(input.aim)) game.pitch = clamp(input.aim, -Math.PI / 2, Math.PI / 2);
+  if (input.heal && !game._healHeld) {
+    if (game.player.kits > 0 && game.player.hp < MAX_HP) {
+      game.player.kits -= 1;
+      game.player.hp = Math.min(MAX_HP, game.player.hp + 42);
+      game.message = '修复完成';
+    } else {
+      game.message = game.player.kits ? '状态完好，无需修复' : '没有修复包';
+    }
+  }
+  if (input.reload && !game._reloadHeld) beginReload(game);
+  game._healHeld = Boolean(input.heal);
+  game._reloadHeld = Boolean(input.reload);
+
+  const forward = clamp(number(input.forward), -1, 1);
+  const strafe = clamp(number(input.strafe), -1, 1);
+  const speed = 3.55 / Math.max(1, Math.hypot(forward, strafe));
+  const frames = Math.ceil(dt / STEP);
+  const substep = dt / frames;
+  for (let i = 0; i < frames && game.status === 'playing'; i += 1) {
+    tick(game, input, substep, forward * speed, strafe * speed);
+  }
+  return game;
+}
+
+return { MAP, createGame, step };
+})();
+const { createRenderer } = (() => {
+
+const palette = { '1': [147, 137, 111], '2': [146, 89, 55], '3': [134, 145, 137] };
+const mapColors = { '1': '#8e826b', '2': '#9e6448', '3': '#87958d' };
+const TAU = Math.PI * 2;
+const horizonColors = ['#343d3b', '#707c70', '#d3ad7f'];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const hash = n => { const a = Math.sin(n * 127.1 + 78.233) * 43758.5453; return a - Math.floor(a); };
+const wallShades = Object.fromEntries(Object.entries(palette).map(([tile, rgb]) => [tile,
+  Array.from({length: 16}, (_, fog) => Array.from({length: 21}, (_, light) => {
+    const f=fog/20, l=light/16;
+    return `rgb(${rgb.map((v,j)=>Math.round(v*l*(1-f)+[112,113,91][j]*f)).join(',')})`;
+  }))
+]));
+
+function createRenderer(canvas, minimap) {
+  const c = canvas.getContext('2d', { alpha: false });
+  const m = minimap.getContext('2d');
+  const wMap = MAP[0].length, hMap = MAP.length;
+  const overview = document.createElement('canvas');
+  overview.width = overview.height = 160;
+  const g = overview.getContext('2d'), ms = 160 / wMap, my = 160 / hMap;
+  g.fillStyle = '#28372e'; g.fillRect(0, 0, 160, 160);
+  const scenery = [], lightingByTile = [];
+  for (let y = 0; y < hMap; y++) for (let x = 0; x < wMap; x++) {
+    const tile = MAP[y][x];
+    if (mapColors[tile]) {
+      g.fillStyle = mapColors[tile]; g.fillRect(x * ms, y * my, ms + .15, my + .15);
+      lightingByTile[y * wMap + x]=.85+.15*hash(x*3+y*37);
+    }
+    else if (hash(x + y * 41) < .115 && (y !== 13 || x > 14)) scenery.push({ x:x+.22+hash(y*91+x)*.57,y:y+.5,type:'grass',phase:hash(x*49+y) });
+  }
+  const sprites = Object.fromEntries(['drone','ammo','kit','grass'].map(name => [name, makeSprite(name)]));
+  let depth = new Float32Array(1);
+  function render(game, pitch = 0, preview = false) {
+    const w = canvas.width, h = canvas.height;
+    if (depth.length !== w) depth = new Float32Array(w);
+    const { player, ring } = game;
+    const a = player.angle, dx = Math.cos(a), dy = Math.sin(a);
+    const focal = Math.max(w * .67, h * .72);
+    const horizon = h * .5 + Math.tan(pitch) * focal;
+    const sky = c.createLinearGradient(0, Math.min(-1, horizon - h * .68), 0, Math.max(1, horizon));
+    horizonColors.forEach((color,i) => sky.addColorStop(i / 2,color));
+    c.fillStyle = sky; c.fillRect(0,0,w,h);
+    const sunAngle = Math.atan2(Math.sin(-.31 - a), Math.cos(-.31 - a));
+    if (Math.abs(sunAngle) < 1.05) {
+      const sx = w / 2 + Math.tan(sunAngle) * focal, sy = horizon - focal * .22;
+      const rad = Math.max(4,h*.027), glow = c.createRadialGradient(sx,sy,rad,sx,sy,rad*7.5);
+      glow.addColorStop(0,'#ffca81b0'); glow.addColorStop(1,'#ffca8100');
+      c.fillStyle=glow; c.fillRect(0,0,w,h); c.fillStyle='#ffe2ac'; c.beginPath(); c.arc(sx,sy,rad,0,TAU); c.fill();
+    }
+    for(let layer=0; layer<3; layer++) {
+      c.fillStyle=['#696c61','#575d54','#424f44'][layer]; c.beginPath(); c.moveTo(0,horizon+1);
+      for(let x=0;x<=w+10;x+=10) { const angle=a+Math.atan((x-w/2)/focal); const n=Math.abs(Math.sin(angle*(7+layer)+layer*3))* .055 + (Math.sin(angle*19+layer)+1)*.015; c.lineTo(x,horizon-(n+(.08-layer*.024))*focal); }
+      c.lineTo(w,horizon+1); c.closePath(); c.fill();
+    }
+    const dirt=c.createLinearGradient(0,Math.min(h-1,horizon),0,Math.max(horizon+1,h));
+    dirt.addColorStop(0,'#777762'); dirt.addColorStop(.28,'#666a4b'); dirt.addColorStop(1,'#3d4731');
+    c.fillStyle=dirt; c.fillRect(0,Math.max(0,horizon),w,h);
+    // Procedural ground flecks use world coordinates so they stay put as you move.
+    const xi=Math.floor(player.x), yi=Math.floor(player.y);
+    for(let y=yi-9;y<=yi+9;y++) for(let x=xi-9;x<=xi+9;x++) {
+      for(let i=0;i<2;i++) {
+        const k=x*19.17+y*79.77+i*193, rx=x+hash(k)-player.x, ry=y+hash(k+9)-player.y;
+        const z=rx*dx+ry*dy; if(z<.14)continue;
+        const u=w/2+(ry*dx-rx*dy)*focal/z, v=horizon+.52*focal/z;
+        if(u<0||u>w||v<0||v>h)continue;
+        c.fillStyle=i?'#88846757':'#313d2e63'; c.fillRect(u,v,Math.min(34,2.7*focal/(z*42)),Math.min(5,focal/(z*75)));
+      }
+    }
+    for(let i=0;i<w;i++) {
+      const offset=(i-w/2)/focal, vx=dx-dy*offset, vy=dy+dx*offset;
+      let mx=Math.floor(player.x), yy=Math.floor(player.y);
+      const ddx=Math.abs(1/(vx||1e-12)), ddy=Math.abs(1/(vy||1e-12));
+      const sx=vx<0?-1:1, sy=vy<0?-1:1;
+      let xDist=(sx<0?player.x-mx:mx+1-player.x)*ddx, yDist=(sy<0?player.y-yy:yy+1-player.y)*ddy;
+      let z=28, side=0, tile='1';
+      for(let n=0;n<72;n++) {
+        if(xDist<yDist){ z=xDist;xDist+=ddx;mx+=sx;side=0; }else{ z=yDist;yDist+=ddy;yy+=sy;side=1; }
+        const v=MAP[yy]?.[mx]; if(!v || (v!=='.' && v!==' ')){tile=v;break;}
+      }
+      z=Math.max(.055,z); depth[i]=z;
+      const edge=side ? player.x+z*vx : player.y+z*vy, fraction=edge-Math.floor(edge);
+      const wh=focal/z, top=horizon-wh*.58;
+      const fog=Math.min(15,Math.round(z*20/29)), rib=tile==='2' ? (fraction*12%1<.23?.76:1.08) : fraction<.035?.72:1;
+      const lighting=(side?.77:1.08)*rib*(lightingByTile[yy*wMap+mx]??1);
+      c.fillStyle=(wallShades[tile]||wallShades['1'])[fog][Math.round(lighting*16)];
+      c.fillRect(i,Math.floor(top),1,Math.ceil(wh*1.1));
+      if(z<17) {
+        c.fillStyle=tile==='2'?'#e6b98770':'#d5d1a759'; c.fillRect(i,Math.floor(top),1,Math.max(1,wh*.032));
+        c.fillStyle='#20271f55'; c.fillRect(i,Math.floor(top+wh*.88),1,Math.max(1,wh*.036));
+        if(tile==='3' && fraction>.24 && fraction<.79){c.fillStyle='#222b277f';c.fillRect(i,top+wh*.23,1,wh*.17);}
+        if(tile==='1' && fraction>.55){c.fillStyle='#30302429';c.fillRect(i,top+wh*.5,1,Math.max(1,wh*.012));}
+      }
+    }
+    const objects=[...scenery,...game.loot,...game.drones.filter(d=>d.hp>0).map(d=>({...d,type:'drone'}))];
+    const visible=[];
+    for (const item of objects) {
+      const x=item.x-player.x,y=item.y-player.y,z=x*dx+y*dy;
+      if(z<.16||z>28)continue;
+      const xx=w/2+(y*dx-x*dy)*focal/z;
+      const scale=focal/z;
+      const drone=item.type==='drone', grass=item.type==='grass';
+      const width=scale*(drone?.78:grass?.46:.46), height=scale*(drone?.55:grass?.38:.48);
+      const y0=horizon+(drone?-Math.sin(item.phase||0)*.10:.52)*scale-(drone?.5:1)*height;
+      const x0=xx-width/2;
+      if(x0+width<0||x0>w||y0+height<0||y0>h||width<1)continue;
+      visible.push({item,z,x0,y0,width,height});
+    }
+    visible.sort((a,b)=>b.z-a.z);
+    for(const v of visible) {
+      const pic=sprites[v.item.type]; if(!pic)continue;
+      const from=Math.max(0,Math.ceil(v.x0)), to=Math.min(w,Math.ceil(v.x0+v.width));
+      let span=-1;
+      for(let x=from;x<=to;x++) {
+        if(x<to&&depth[x]+.02>=v.z){ if(span<0)span=x; }
+        else if(span>=0){ const sw=pic.width/v.width;c.drawImage(pic,(span-v.x0)*sw,0,(x-span)*sw,pic.height,span,v.y0,x-span,v.height);span=-1; }
+      }
+    }
+    const stormDistance=Math.hypot(player.x-ring.x,player.y-ring.y)-ring.radius;
+    if(stormDistance>-.9 && !preview){c.fillStyle=`rgba(153,111,226,${clamp((stormDistance+.9)*.13,0,.24)})`;c.fillRect(0,0,w,h);}
+    if(!preview)drawTool(c,w,h,game);
+  }
+  function map(game) {
+    const { player, ring }=game;
+    m.drawImage(overview,0,0);
+    m.save();m.beginPath();m.rect(0,0,160,160);m.clip();
+    m.fillStyle='#8e52bc55';m.beginPath();m.rect(0,0,160,160);m.arc(ring.x*ms,ring.y*my,ring.radius*ms,0,TAU);m.fill('evenodd');
+    m.strokeStyle='#e5ca97';m.lineWidth=1.5;m.beginPath();m.arc(ring.x*ms,ring.y*my,ring.radius*ms,0,TAU);m.stroke();
+    for(const d of game.drones)if(d.hp>0&&Math.hypot(d.x-player.x,d.y-player.y)<7){m.fillStyle='#ff8867';m.beginPath();m.arc(d.x*ms,d.y*my,2.1,0,TAU);m.fill();}
+    m.translate(player.x*ms,player.y*my);m.rotate(player.angle);m.fillStyle='#fff8de';m.beginPath();m.moveTo(5,0);m.lineTo(-3,-3);m.lineTo(-1,0);m.lineTo(-3,3);m.closePath();m.fill();m.restore();
+  }
+  return {render,map};
+}
+
+function makeSprite(kind){
+  const p=document.createElement('canvas');p.width=96;p.height=72;
+  const c=p.getContext('2d');
+  const shape=(fill,points)=>{ c.fillStyle=fill;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill(); };
+  if(kind==='drone'){
+    c.strokeStyle='#ffb56995';c.lineWidth=2;for(const x of [15,81]){c.beginPath();c.ellipse(x,28,13,5,0,0,TAU);c.stroke();}
+    shape('#1f2625',[[6,25],[29,29],[36,18],[61,18],[67,29],[90,25],[87,36],[66,41],[58,52],[38,52],[30,41],[9,36]]);
+    shape('#8c9280',[[11,26],[29,31],[41,22],[59,22],[67,31],[85,26],[84,32],[63,38],[33,38],[12,32]]);
+    shape('#d5844c',[[38,42],[59,42],[56,49],[41,49]]);
+    const glow=c.createRadialGradient(48,35,3,48,35,17);glow.addColorStop(0,'#ffb866');glow.addColorStop(1,'#f25b2900');c.fillStyle=glow;c.fillRect(29,17,38,37);
+    c.fillStyle='#fff1c6';c.fillRect(44,32,8,5);c.fillStyle='#ffe0a3';c.fillRect(12,30,6,2);c.fillRect(78,30,6,2);
+  }else if(kind==='grass'){
+    for(let i=0;i<15;i++){const x=12+hash(i)*70,y=25+hash(i+51)*41;shape(['#576747','#808259','#918c65'][i%3],[[44+hash(i+4)*11,72],[x,y],[x+1,y],[50+hash(i+5)*10,72]]);}
+  }else{
+    const accent=kind==='kit'?'#7ddbb6':'#ffc56d';
+    const glow=c.createLinearGradient(0,6,0,71);glow.addColorStop(0,'#ffffff00');glow.addColorStop(1,accent+'88');
+    shape(glow,[[43,5],[52,5],[69,62],[27,62]]);
+    shape('#232b22',[[18,52],[31,41],[69,41],[80,51],[79,67],[17,67]]);
+    shape(accent,[[20,53],[32,44],[67,44],[77,52],[64,57],[32,57]]);
+    if(kind==='kit'){c.fillStyle='#18332a';c.fillRect(44,46,10,9);c.fillRect(40,49,18,3);}else{c.fillStyle='#653d20';for(let i=0;i<3;i++)c.fillRect(40+i*7,47,4,7);}
+    c.fillStyle=accent;c.fillRect(71,58,5,5);
+  }
+  return p;
+}
+
+function drawTool(c,w,h,game){
+  const { shotFlash, reload, elapsed }=game;
+  const s=Math.min(w,h), x=w*.5+Math.sin(elapsed*2.1)*2, y=h+Math.sin(elapsed*4.2)*2+(reload>0?Math.sin(Math.min(1,reload)*Math.PI)*s*.17:0)+(shotFlash>0?s*.022:0);
+  c.save();c.translate(x,y);c.scale(s/300,s/300);
+  const shape=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill();};
+  shape('#303a30',[[-92,6],[-75,-22],[-49,-32],[-16,-18],[16,-17],[52,-34],[82,-15],[94,6]]);
+  shape('#192522',[[-52,4],[-42,-26],[-26,-43],[-17,-60],[17,-60],[31,-44],[43,-27],[53,4]]);
+  shape('#69765f',[[-38,0],[-33,-25],[-20,-45],[-12,-55],[12,-55],[19,-45],[32,-25],[37,0]]);
+  shape('#3e5148',[[-25,0],[-23,-29],[-14,-44],[13,-44],[22,-28],[25,0]]);
+  shape('#b8a66f',[[-15,-44],[-10,-52],[10,-52],[14,-44],[9,-37],[-9,-37]]);
+  c.fillStyle='#1c2923';c.fillRect(-9,-45,18,4);
+  c.fillStyle=game.player.ammo?'#baffc2':'#ff8861';c.fillRect(-4,-42,8,2);
+  c.fillStyle='#171f1b';c.fillRect(-8,-21,16,12);c.fillStyle='#83d2ad';c.font='8px monospace';c.textAlign='center';c.fillText(String(game.player.ammo).padStart(2,'0'),0,-12);
+  if(shotFlash>0){const glow=c.createRadialGradient(0,-69,1,0,-69,32);glow.addColorStop(0,'#fff2b1');glow.addColorStop(.22,'#ffbc66ac');glow.addColorStop(1,'#ffaa5200');c.fillStyle=glow;c.fillRect(-32,-101,64,64);}
+  c.restore();
+}
+
+return { createRenderer };
+})();
+
+const $ = id => document.getElementById(id);
+const canvas=$('view'), overlay=$('overlay'), touch=$('touch'), stage=$('stage');
+const renderer=createRenderer(canvas,$('map'));
+const keys=new Set(), coarse=matchMedia('(pointer: coarse)');
+let game=createGame(7), mode='intro', pitch=0, turn=0, mouseHeld=false, touchFire=null;
+let stickId=null, lookId=null, lastLook=null, strafe=0, forward=0, requestReload=false, requestHeal=false;
+let audio, muted=false, lastTime=0, mapAt=-1, sizeChanged=true, touchMode=coarse.matches;
+let ignoreNextClick=false, hadLock=false, fireTap=false;
+
+function resize(){
+  const scale=Math.min(1,1000/stage.clientWidth,650/stage.clientHeight);
+  const w=Math.max(1,Math.round(stage.clientWidth*scale)),h=Math.max(1,Math.round(stage.clientHeight*scale));
+  if(canvas.width!==w||canvas.height!==h){ canvas.width=w;canvas.height=h;sizeChanged=true; }
+}
+new ResizeObserver(resize).observe(stage);resize();
+const changeTouch = on => { touchMode=on;stage.classList.toggle('touch-mode',on);touch.hidden=!on||mode!=='play'; };
+changeTouch(touchMode);
+coarse.addEventListener('change',e=>changeTouch(e.matches));
+const clearInput = () => {
+  keys.clear(); turn=0; mouseHeld=false; touchFire=null; stickId=null; lookId=null; lastLook=null;
+  strafe=0;forward=0;requestReload=false;requestHeal=false;fireTap=false;$('knob').style.transform='';$('fire').classList.remove('active');
+};
+function lock(){
+  if(touchMode||document.pointerLockElement||!canvas.requestPointerLock)return;
+  try{const result=canvas.requestPointerLock();if(result?.catch)result.catch(()=>{});}catch{}
+}
+function unlock(){ if(document.pointerLockElement===canvas)document.exitPointerLock(); }
+function play(fresh){
+  if(fresh){game=createGame(Math.floor(Math.random()*2**31));pitch=0;}
+  mode='play'; clearInput(); lastTime=0;mapAt=-1;
+  overlay.hidden=true;$('hud').hidden=false;touch.hidden=!touchMode;
+  try{if(!muted){audio ??= new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}}catch{}
+  lock();
+}
+function panel(next){
+  mode=next;clearInput();unlock();touch.hidden=true;$('hud').hidden=true;overlay.hidden=false;sizeChanged=true;
+  const paused=next==='pause', won=next==='won';
+  $('title').textContent=paused?'行动暂停':won?'战区已清空':'信号中断';
+  $('desc').textContent=paused?'暂停期间风暴和无人机不会移动。':`本局清除 ${game.kills} 架无人机，行动时长 ${formatTime(game.elapsed)}。${won?' 任务完成。':' 下一局可利用掩体、补给和小地图。'}`;
+  $('start').firstChild.textContent=paused?'继续行动 ':'重新部署 ';
+  $('start').focus({preventScroll:true});
+}
+$('start').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')changeTouch(true);});
+$('start').addEventListener('click',()=>play(mode!=='pause'));
+$('pause').addEventListener('click',()=>panel('pause'));
+$('sound').addEventListener('click',()=>{muted=!muted;$('sound').textContent=muted?'×':'♪';$('sound').setAttribute('aria-pressed',String(muted));if(!muted)audio?.resume().catch(()=>{});});
+window.addEventListener('blur',()=>{if(mode==='play')panel('pause');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')panel('pause');});
+document.addEventListener('pointerlockchange',()=>{
+  const locked=document.pointerLockElement===canvas;
+  if(!locked&&hadLock&&mode==='play')panel('pause');
+  hadLock=locked;
+});
+const playable=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyR','KeyF','Escape']);
+window.addEventListener('keydown',e=>{
+  if(mode!=='play'||!playable.has(e.code)||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.code==='Space'&&e.target instanceof HTMLButtonElement)return;
+  e.preventDefault();
+  if(e.code==='Escape'){panel('pause');return;}
+  if(!e.repeat){if(e.code==='KeyR')requestReload=true;if(e.code==='KeyF')requestHeal=true;if(e.code==='Space')fireTap=true;}
+  keys.add(e.code);
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+function aim(dx,dy,speed){turn+=dx*speed;pitch=Math.max(-.30,Math.min(.30,pitch-dy*speed*.8));}
+const shooting = () => fireTap||mouseHeld||touchFire!==null||keys.has('Space');
+canvas.addEventListener('pointerdown',e=>{
+  if(mode!=='play'||e.pointerType==='touch'||e.button!==0)return;
+  mouseHeld=true;fireTap=true;ignoreNextClick=false;
+  if(!document.pointerLockElement)canvas.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&e.button===0){mouseHeld=false;}});
+canvas.addEventListener('pointercancel',()=>{mouseHeld=false;});
+canvas.addEventListener('click',()=>{ if(mode==='play'&&!ignoreNextClick)lock(); });
+window.addEventListener('pointermove',e=>{
+  if(mode!=='play'||e.pointerType==='touch')return;
+  if(document.pointerLockElement===canvas||mouseHeld){aim(e.movementX,e.movementY,.0026);if(!document.pointerLockElement&&Math.abs(e.movementX)+Math.abs(e.movementY)>7)ignoreNextClick=true;}
+});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+function capture(el,e){el.setPointerCapture(e.pointerId);e.preventDefault();}
+const stick=$('stick');
+function moveStick(e){
+  const r=stick.getBoundingClientRect(), radius=r.width*.34;
+  const x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius,d=Math.max(1,Math.hypot(x,y));
+  strafe=x/d;forward=-y/d;$('knob').style.transform=`translate(${strafe*radius}px,${-forward*radius}px)`;
+}
+function pointerEnd(el,fn){for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,fn);}
+stick.addEventListener('pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;capture(stick,e);moveStick(e);});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);});
+pointerEnd(stick,e=>{if(e.pointerId===stickId){stickId=null;strafe=forward=0;$('knob').style.transform='';}});
+const look=$('look');
+look.addEventListener('pointerdown',e=>{if(lookId!==null)return;lookId=e.pointerId;lastLook=[e.clientX,e.clientY];capture(look,e);});
+look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId||!lastLook)return;aim(e.clientX-lastLook[0],e.clientY-lastLook[1],.0052);lastLook=[e.clientX,e.clientY];});
+pointerEnd(look,e=>{if(e.pointerId===lookId){lookId=null;lastLook=null;}});
+const fire=$('fire');
+fire.addEventListener('pointerdown',e=>{if(touchFire!==null)return;touchFire=e.pointerId;fireTap=true;capture(fire,e);fire.classList.add('active');});
+pointerEnd(fire,e=>{if(e.pointerId===touchFire){touchFire=null;fire.classList.remove('active');}});
+$('reload').addEventListener('click',()=>{requestReload=true;});$('heal').addEventListener('click',()=>{requestHeal=true;});
+
+function sfx(kind){
+  if(muted||!audio||audio.state!=='running')return;
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
+  const [start,end,duration,volume]=kind==='hit'?[730,420,.07,.035]:kind==='hurt'?[122,77,.14,.045]:[250,93,.09,.036];
+  o.type=kind==='hit'?'sine':'triangle';o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);
+  g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(t+duration);
+}
+const pad=n=>String(n).padStart(2,'0');
+const formatTime=t=>`${pad(Math.floor(t/60))}:${pad(Math.floor(t%60))}`;
+function text(id,value){const el=$(id), s=String(value);if(el.textContent!==s)el.textContent=s;}
+function hud(){
+  const p=game.player, angle=((90+Math.round(p.angle*180/Math.PI))%360+360)%360;
+  text('compass',`${['N','NE','E','SE','S','SW','W','NW'][Math.round(angle/45)%8]} · ${String(angle).padStart(3,'0')}`);
+  text('remaining',pad(game.drones.filter(d=>d.hp>0).length));text('clock',formatTime(game.elapsed));
+  const outside=Math.hypot(p.x-game.ring.x,p.y-game.ring.y)>game.ring.radius;
+  text('zone',outside?'风暴区：返回安全区':'安全区内');$('zone').parentElement.classList.toggle('danger',outside);
+  text('message',game.reload>0?'正在换弹…':game.message||'');text('hp',Math.ceil(p.hp));text('kits',p.kits);text('ammo',p.ammo);text('reserve',p.reserve);
+  $('health').value=p.hp;$('hurt').style.opacity=String(Math.min(.72,game.hurtFlash*2.1));$('reticle').classList.toggle('hit',game.hitFlash>0);
+}
+function frame(now){
+  if(mode==='play'){
+    const dt=lastTime?Math.min(.05,(now-lastTime)/1000):1/60;
+    lastTime=now;
+    const axis=(positive,negative)=>Number(keys.has(positive))-Number(keys.has(negative));
+    const prevShot=game.shotFlash,prevHit=game.hitFlash,prevHurt=game.hurtFlash,prevAmmo=game.player.ammo;
+    step(game,{forward:forward+axis('KeyW','KeyS')+axis('ArrowUp','ArrowDown'),strafe:strafe+axis('KeyD','KeyA'),turn:turn+axis('ArrowRight','ArrowLeft')*2.1*dt,aim:pitch,fire:shooting(),reload:requestReload,heal:requestHeal},dt);
+    turn=0;requestReload=false;requestHeal=false;fireTap=false;
+    if(game.shotFlash>prevShot||game.player.ammo<prevAmmo)sfx('shot');
+    if(game.hitFlash>prevHit)sfx('hit');if(game.hurtFlash>prevHurt)sfx('hurt');
+    renderer.render(game,pitch);hud();
+    if(game.elapsed-mapAt>.08){renderer.map(game);mapAt=game.elapsed;}
+    sizeChanged=false;
+    if(game.status!=='playing')panel(game.status);
+  }else if(sizeChanged){renderer.render(game,pitch,true);$('hurt').style.opacity='0';sizeChanged=false;}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
